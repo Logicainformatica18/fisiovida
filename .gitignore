@@ -1,0 +1,47 @@
+# Dependencias
+/vendor
+/node_modules
+
+# Compilación del frontend
+/public/build
+/public/hot
+/bootstrap/ssr
+
+# Variables de entorno (contienen secretos)
+.env
+.env.*
+!.env.example
+
+# Archivos subidos y generados (datos de pacientes: NUNCA a git)
+/public/storage
+/storage/*.key
+/storage/pail
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+
+# Volcados de base de datos y certificados
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite-journal
+*.pem
+*.key
+
+# Tests y herramientas
+/.phpunit.cache
+.phpunit.result.cache
+.phpactor.json
+/auth.json
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+
+# Editores
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
