@@ -37,6 +37,7 @@ class Audit
         'clinical_record' => 'Episodio clínico',
         'assessment' => 'Evaluación',
         'patient_media' => 'Foto o video',
+        'progress_note' => 'Nota de evolución',
     ];
 
     /**

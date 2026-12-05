@@ -35,3 +35,14 @@ segura. Cada una indica el módulo.
 4. **Eliminar** es borrado lógico con motivo (solo admin); el archivo se conserva
    en el disco.
 5. Hasta **10 archivos por subida**; todos comparten fecha, episodio y descripción.
+
+## Módulo 8 · Evolución
+
+1. **Nota SOAP obligatoriamente ligada a un episodio** (la evolución siempre
+   pertenece a un motivo de consulta). Debe tener al menos uno de S, O, A o P.
+2. **EVA en la nota SOAP** (opcional) para que el gráfico de dolor tenga un punto
+   por sesión, no solo por evaluación.
+3. **Comparación:** "inicial" es la evaluación de tipo inicial (o la primera si no
+   existe) y "última" la más reciente distinta de ella.
+4. **Gráficos:** uno por medida (sin doble eje); ROM y fuerza muestran izquierdo y
+   derecho con colores fijos (azul = izquierdo, naranja = derecho) y leyenda.

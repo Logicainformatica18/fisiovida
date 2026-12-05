@@ -16,7 +16,7 @@ import PatientLayout from '@/layouts/patient-layout';
 import { formatDate, formatDateTime, todayIso } from '@/lib/format';
 import { type Option } from '@/types';
 import { Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, ChevronRight, CircleCheck, LoaderCircle, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, CircleCheck, LineChart, LoaderCircle, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { type FormEventHandler, type ReactNode, useState } from 'react';
 
 type LabelKey =
@@ -57,6 +57,11 @@ export default function ClinicalRecordShow({ patient, record, labels, assessment
             actions={
                 <>
                     {record.can.viewRevisions && <RevisionsButton url={record.revisions_url} />}
+                    <Button variant="outline" asChild>
+                        <Link href={route('patients.evolution.index', { patient: patient.id, episodio: record.id })}>
+                            <LineChart /> Evolución
+                        </Link>
+                    </Button>
                     {record.can.update && (
                         <Button variant="outline" asChild>
                             <Link href={route('patients.history.records.edit', [patient.id, record.id])}>

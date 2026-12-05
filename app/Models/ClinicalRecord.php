@@ -75,6 +75,11 @@ class ClinicalRecord extends Model
         return $this->hasMany(Assessment::class);
     }
 
+    public function progressNotes(): HasMany
+    {
+        return $this->hasMany(ProgressNote::class);
+    }
+
     public function initialAssessment(): HasOne
     {
         return $this->hasOne(Assessment::class)->where('type', AssessmentType::Inicial->value);

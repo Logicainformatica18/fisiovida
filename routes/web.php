@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Clinical\AssessmentController;
 use App\Http\Controllers\Clinical\ClinicalHistoryController;
 use App\Http\Controllers\Clinical\ClinicalRecordController;
+use App\Http\Controllers\Clinical\EvolutionController;
 use App\Http\Controllers\Clinical\PatientMediaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PatientConsentController;
@@ -47,7 +48,7 @@ Route::middleware('auth')->group(function () {
         Route::get('imprimir', [ClinicalHistoryController::class, 'print'])->name('print');
         Route::put('antecedentes', [ClinicalHistoryController::class, 'updateBackground'])->name('background.update');
         Route::get('revisiones/{type}/{id}', [ClinicalHistoryController::class, 'revisions'])
-            ->whereIn('type', ['antecedentes', 'episodio', 'evaluacion'])
+            ->whereIn('type', ['antecedentes', 'episodio', 'evaluacion', 'nota'])
             ->whereNumber('id')
             ->name('revisions');
 
@@ -68,6 +69,14 @@ Route::middleware('auth')->group(function () {
             Route::put('episodios/{clinicalRecord}/evaluaciones/{assessment}', [AssessmentController::class, 'update'])->name('assessments.update');
             Route::delete('episodios/{clinicalRecord}/evaluaciones/{assessment}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
         });
+    });
+
+    // Evolución (Módulo 8): notas SOAP y gráficos por episodio.
+    Route::prefix('pacientes/{patient}/evolucion')->name('patients.evolution.')->scopeBindings()->group(function () {
+        Route::get('/', [EvolutionController::class, 'index'])->name('index');
+        Route::post('episodios/{clinicalRecord}/notas', [EvolutionController::class, 'storeNote'])->name('notes.store');
+        Route::put('episodios/{clinicalRecord}/notas/{progressNote}', [EvolutionController::class, 'updateNote'])->name('notes.update');
+        Route::delete('episodios/{clinicalRecord}/notas/{progressNote}', [EvolutionController::class, 'destroyNote'])->name('notes.destroy');
     });
 
     // Fotos y videos (Módulo 9). Archivos privados: URL firmada + sesión + Policy.

@@ -10,6 +10,7 @@ use App\Models\ClinicalRecord;
 use App\Models\ClinicalRevision;
 use App\Models\Patient;
 use App\Models\PatientBackground;
+use App\Models\ProgressNote;
 use App\Support\Audit;
 use App\Support\ClinicalCatalog;
 use App\Support\ClinicSettings;
@@ -115,6 +116,7 @@ class ClinicalHistoryController extends Controller
         $labels = match (true) {
             $model instanceof PatientBackground => PatientBackground::FIELDS,
             $model instanceof ClinicalRecord => ClinicalRecord::TEXT_FIELDS,
+            $model instanceof ProgressNote => [...ProgressNote::TEXT_FIELDS, 'pain_score' => 'Dolor (EVA)'],
             default => [...Assessment::TEXT_FIELDS, ...Assessment::MEASUREMENT_FIELDS],
         };
 
@@ -136,6 +138,7 @@ class ClinicalHistoryController extends Controller
             'antecedentes' => PatientBackground::where('patient_id', $patient->id)->find($id),
             'episodio' => ClinicalRecord::where('patient_id', $patient->id)->find($id),
             'evaluacion' => Assessment::whereHas('clinicalRecord', fn ($q) => $q->where('patient_id', $patient->id))->find($id),
+            'nota' => ProgressNote::where('patient_id', $patient->id)->find($id),
             default => null,
         };
 

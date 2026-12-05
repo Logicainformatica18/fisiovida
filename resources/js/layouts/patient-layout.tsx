@@ -35,6 +35,7 @@ export default function PatientLayout({
         ...(can.viewClinical
             ? [
                   { title: 'Historia clínica', href: `${base}/historia`, match: `${base}/historia` },
+                  { title: 'Evolución', href: `${base}/evolucion`, match: `${base}/evolucion` },
                   { title: 'Fotos y videos', href: `${base}/fotos-videos`, match: `${base}/fotos-videos` },
               ]
             : []),

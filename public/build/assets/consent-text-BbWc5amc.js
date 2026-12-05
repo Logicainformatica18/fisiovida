@@ -1,0 +1,2 @@
+import{j as n,r as i}from"./app-CgDv5iz_.js";import{c as o}from"./button-ChHYPPM_.js";function h({body:e,className:s}){const r=e.trim().split(/\n\s*\n/);return n.jsx("div",{className:o("space-y-3 text-sm leading-relaxed",s),children:r.map((a,c)=>n.jsx("p",{children:a.split(`
+`).map((l,t,m)=>n.jsxs(i.Fragment,{children:[x(l),t<m.length-1&&n.jsx("br",{})]},t))},c))})}function x(e){return e.split(/(\*\*[^*]+\*\*)/g).map((s,r)=>s.startsWith("**")&&s.endsWith("**")?n.jsx("strong",{children:s.slice(2,-2)},r):n.jsx(i.Fragment,{children:s},r))}export{h as C};

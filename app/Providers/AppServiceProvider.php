@@ -12,6 +12,7 @@ use App\Models\Patient;
 use App\Models\PatientBackground;
 use App\Models\PatientConsent;
 use App\Models\PatientMedia;
+use App\Models\ProgressNote;
 use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Auth\Events\Failed;
@@ -91,6 +92,7 @@ class AppServiceProvider extends ServiceProvider
             'assessment' => Assessment::class,
             'clinical_revision' => ClinicalRevision::class,
             'patient_media' => PatientMedia::class,
+            'progress_note' => ProgressNote::class,
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Models\Assessment;
 use App\Models\ClinicalRecord;
 use App\Models\Patient;
 use App\Models\PatientBackground;
+use App\Models\ProgressNote;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -51,6 +52,28 @@ class DemoSeeder extends Seeder
         }
 
         $this->seedClinicalHistories();
+        $this->seedProgressNotes();
+    }
+
+    /** Módulo 8: tres notas SOAP por episodio demo. */
+    private function seedProgressNotes(): void
+    {
+        if (ProgressNote::withTrashed()->exists()) {
+            return;
+        }
+
+        ClinicalRecord::all()->each(function (ClinicalRecord $record) {
+            foreach ([3 => 7, 7 => 6, 10 => 5] as $days => $pain) {
+                $date = min($record->opened_on->addDays($days), today());
+                ProgressNote::factory()->create([
+                    'clinical_record_id' => $record->id,
+                    'noted_on' => $date->toDateString(),
+                    'pain_score' => $pain,
+                ]);
+            }
+        });
+
+        $this->command?->info('Notas SOAP demo creadas.');
     }
 
     /** Módulo 3: antecedentes, episodios y evaluaciones para 15 pacientes con consentimiento. */
