@@ -46,3 +46,17 @@ segura. Cada una indica el módulo.
    existe) y "última" la más reciente distinta de ella.
 4. **Gráficos:** uno por medida (sin doble eje); ROM y fuerza muestran izquierdo y
    derecho con colores fijos (azul = izquierdo, naranja = derecho) y leyenda.
+
+## Módulo 4 · Servicios y paquetes
+
+1. **Montos en céntimos (enteros)** en la base de datos para evitar errores de
+   redondeo; se muestran como S/ con 2 decimales.
+2. **Servicios y planes no se eliminan**, se desactivan (pueden estar en citas o
+   paquetes vendidos).
+3. **El paquete guarda una copia** del plan (nombre, sesiones, precio) al
+   venderse: cambiar el catálogo no altera paquetes ya vendidos.
+4. **Un paquete corresponde a un solo servicio.**
+5. **Vender paquetes y registrar sesiones:** cualquier rol (es administrativo).
+   Revertir un consumo, ampliar el vencimiento y anular: solo el admin, con motivo.
+6. **Anular** un paquete no borra nada; los pagos del paquete se gestionan en el
+   Módulo 7.

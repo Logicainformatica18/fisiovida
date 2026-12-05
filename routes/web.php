@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\Catalog\PackagePlanController;
+use App\Http\Controllers\Admin\Catalog\ServiceController;
 use App\Http\Controllers\Admin\Settings\BusinessHoursController;
 use App\Http\Controllers\Admin\Settings\ClinicClosureController;
 use App\Http\Controllers\Admin\Settings\ClinicSettingsController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\Clinical\PatientMediaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PatientConsentController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\PatientPackageController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -79,6 +82,16 @@ Route::middleware('auth')->group(function () {
         Route::delete('episodios/{clinicalRecord}/notas/{progressNote}', [EvolutionController::class, 'destroyNote'])->name('notes.destroy');
     });
 
+    // Paquetes del paciente (Módulo 4).
+    Route::prefix('pacientes/{patient}/paquetes')->name('patients.packages.')->scopeBindings()->group(function () {
+        Route::get('/', [PatientPackageController::class, 'index'])->name('index');
+        Route::post('/', [PatientPackageController::class, 'store'])->name('store');
+        Route::post('{package}/sesiones', [PatientPackageController::class, 'use'])->name('use');
+        Route::post('{package}/sesiones/{usage}/revertir', [PatientPackageController::class, 'revertUsage'])->name('revert');
+        Route::post('{package}/ampliar', [PatientPackageController::class, 'extend'])->name('extend');
+        Route::post('{package}/anular', [PatientPackageController::class, 'cancel'])->name('cancel');
+    });
+
     // Fotos y videos (Módulo 9). Archivos privados: URL firmada + sesión + Policy.
     Route::prefix('pacientes/{patient}/fotos-videos')->name('patients.media.')->scopeBindings()->group(function () {
         Route::get('/', [PatientMediaController::class, 'index'])->name('index');
@@ -115,6 +128,13 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::get('auditoria', [AuditLogController::class, 'index'])->name('audit.index');
+
+        // Catálogo (Módulo 4): servicios y planes de paquete.
+        Route::get('catalogo', [ServiceController::class, 'index'])->name('catalog.index');
+        Route::post('catalogo/servicios', [ServiceController::class, 'store'])->name('catalog.services.store');
+        Route::put('catalogo/servicios/{service}', [ServiceController::class, 'update'])->name('catalog.services.update');
+        Route::post('catalogo/paquetes', [PackagePlanController::class, 'store'])->name('catalog.plans.store');
+        Route::put('catalogo/paquetes/{plan}', [PackagePlanController::class, 'update'])->name('catalog.plans.update');
     });
 });
 

@@ -35,6 +35,7 @@ class SharedPermissionsTest extends TestCase
                 ->where('auth.can.manageSettings', $isAdmin)
                 ->where('auth.can.viewAudit', $isAdmin)
                 ->where('auth.can.viewClinical', $clinical)
+                ->where('auth.can.manageCatalog', $isAdmin)
                 ->missing('auth.user.password')
                 ->missing('auth.user.remember_token'));
     }

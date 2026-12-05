@@ -8,11 +8,15 @@ use App\Models\ClinicalRecord;
 use App\Models\ClinicalRevision;
 use App\Models\ClinicClosure;
 use App\Models\ConsentTemplate;
+use App\Models\PackagePlan;
+use App\Models\PackageUsage;
 use App\Models\Patient;
 use App\Models\PatientBackground;
 use App\Models\PatientConsent;
 use App\Models\PatientMedia;
+use App\Models\PatientPackage;
 use App\Models\ProgressNote;
+use App\Models\Service;
 use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Auth\Events\Failed;
@@ -93,6 +97,10 @@ class AppServiceProvider extends ServiceProvider
             'clinical_revision' => ClinicalRevision::class,
             'patient_media' => PatientMedia::class,
             'progress_note' => ProgressNote::class,
+            'service' => Service::class,
+            'package_plan' => PackagePlan::class,
+            'patient_package' => PatientPackage::class,
+            'package_usage' => PackageUsage::class,
         ]);
     }
 
@@ -100,6 +108,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
         Gate::define('view-audit', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-catalog', fn (User $user) => $user->isAdmin());
         Gate::define('view-clinical', fn (User $user) => $user->canSeeClinicalData());
     }
 

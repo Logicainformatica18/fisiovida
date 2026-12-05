@@ -9,6 +9,7 @@ export interface Can {
     manageSettings: boolean;
     viewAudit: boolean;
     viewClinical: boolean;
+    manageCatalog: boolean;
 }
 
 export interface Auth {

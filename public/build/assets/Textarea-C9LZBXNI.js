@@ -1,1 +1,0 @@
-import{G as t,j as s}from"./app-CgDv5iz_.js";const x=t.forwardRef(({className:e="",...a},r)=>s.jsx("textarea",{ref:r,className:`border rounded px-3 py-2 text-sm ${e}`,...a}));x.displayName="Textarea";export{x as T};

@@ -73,6 +73,7 @@ class HandleInertiaRequests extends Middleware
                 'manageSettings' => $user->can('manage-settings'),
                 'viewAudit' => $user->can('view-audit'),
                 'viewClinical' => $user->can('view-clinical'),
+                'manageCatalog' => $user->can('manage-catalog'),
             ],
         ];
     }

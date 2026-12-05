@@ -39,6 +39,7 @@ export default function PatientLayout({
                   { title: 'Fotos y videos', href: `${base}/fotos-videos`, match: `${base}/fotos-videos` },
               ]
             : []),
+        { title: 'Paquetes', href: `${base}/paquetes`, match: `${base}/paquetes` },
         { title: 'Consentimiento', href: `${base}/consentimiento`, match: `${base}/consentimiento` },
     ];
     const path = url.split('?')[0];

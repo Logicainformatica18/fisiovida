@@ -61,3 +61,9 @@ export function todayIso(): string {
     const p = parts(new Date(), { year: 'numeric', month: '2-digit', day: '2-digit' });
     return `${p.year}-${p.month}-${p.day}`;
 }
+
+/** Montos guardados en céntimos: 12050 → "S/ 120.50" */
+export function formatCents(cents: number | null | undefined): string {
+    if (cents === null || cents === undefined) return '—';
+    return formatMoney(cents / 100);
+}

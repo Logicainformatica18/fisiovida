@@ -38,6 +38,10 @@ class Audit
         'assessment' => 'Evaluación',
         'patient_media' => 'Foto o video',
         'progress_note' => 'Nota de evolución',
+        'service' => 'Servicio',
+        'package_plan' => 'Plan de paquete',
+        'patient_package' => 'Paquete del paciente',
+        'package_usage' => 'Sesión de paquete',
     ];
 
     /**
