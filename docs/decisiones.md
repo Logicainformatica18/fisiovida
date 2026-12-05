@@ -107,3 +107,14 @@ segura. Cada una indica el módulo.
 7. **Fecha del pago:** hoy o anterior (hasta un año atrás); no futura.
 8. **El comprobante es interno** e indica "No válido como comprobante de pago
    SUNAT".
+
+## Módulo 10 · Inicio (dashboard)
+
+1. **Paciente activo:** tiene una cita no cancelada desde hace N días
+   (configurable) **o una cita futura**; un paciente recién agendado cuenta como
+   activo. Los pacientes archivados no cuentan.
+2. **Pagos pendientes** usa la misma regla de deuda del Módulo 7 (citas
+   atendidas + paquetes), visible para todos los roles: es información
+   administrativa necesaria para cobrar.
+3. **Ingresos** = pagos vigentes por fecha de pago (no por fecha de la cita).
+   Solo se calculan y envían para el admin.
