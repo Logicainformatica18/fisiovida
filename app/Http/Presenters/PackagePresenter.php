@@ -24,6 +24,7 @@ class PackagePresenter
             'list_price_cents' => $p->list_price_cents,
             'discount_cents' => $p->discount_cents,
             'total_cents' => $p->total_cents,
+            'discount' => DiscountPresenter::application($p->discountApplication),
             'purchased_on' => $p->purchased_on->toDateString(),
             'expires_on' => $p->expires_on?->toDateString(),
             'status' => $status->value,

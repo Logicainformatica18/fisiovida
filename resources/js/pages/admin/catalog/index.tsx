@@ -10,8 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
-import { formatCents } from '@/lib/format';
-import { type BreadcrumbItem } from '@/types';
+import { formatCents, formatDate, formatDateTime, todayIso } from '@/lib/format';
+import { type BreadcrumbItem, type Option } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
 import { LoaderCircle, Pencil, Plus } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
@@ -39,11 +39,47 @@ interface PlanRow {
     is_active: boolean;
 }
 
+interface DiscountRow {
+    id: number;
+    name: string;
+    type: string;
+    value: string;
+    description: string;
+    valid_from: string;
+    valid_until: string | null;
+    is_active: boolean;
+    is_available: boolean;
+}
+
+interface AppliedDiscount {
+    name: string;
+    description: string;
+    amount_cents: number;
+    is_manual: boolean;
+    reason: string | null;
+    applied_by: string | null;
+    applied_at: string | null;
+    target: string;
+}
+
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Catálogo', href: '/admin/catalogo' }];
 
-export default function Catalog({ services, plans }: { services: ServiceRow[]; plans: PlanRow[] }) {
+export default function Catalog({
+    services,
+    plans,
+    discounts,
+    discountTypes,
+    recentDiscounts,
+}: {
+    services: ServiceRow[];
+    plans: PlanRow[];
+    discounts: DiscountRow[];
+    discountTypes: Option[];
+    recentDiscounts: AppliedDiscount[];
+}) {
     const [service, setService] = useState<ServiceRow | 'new' | null>(null);
     const [plan, setPlan] = useState<PlanRow | 'new' | null>(null);
+    const [discount, setDiscount] = useState<DiscountRow | 'new' | null>(null);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -164,8 +200,79 @@ export default function Catalog({ services, plans }: { services: ServiceRow[]; p
                         </Table>
                     </CardContent>
                 </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                        <CardTitle className="text-base">Descuentos</CardTitle>
+                        <Button size="sm" onClick={() => setDiscount('new')}>
+                            <Plus /> Nuevo descuento
+                        </Button>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Descuento</TableHead>
+                                    <TableHead>Valor</TableHead>
+                                    <TableHead>Vigencia</TableHead>
+                                    <TableHead>Estado</TableHead>
+                                    <TableHead />
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {discounts.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="text-muted-foreground text-center">
+                                            Aún no hay descuentos. Cualquier rol puede aplicar los descuentos vigentes; los manuales, solo el
+                                            administrador.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                                {discounts.map((d) => (
+                                    <TableRow key={d.id}>
+                                        <TableCell className="font-medium">{d.name}</TableCell>
+                                        <TableCell>{d.description}</TableCell>
+                                        <TableCell>
+                                            {formatDate(d.valid_from)} – {d.valid_until ? formatDate(d.valid_until) : 'sin fin'}
+                                        </TableCell>
+                                        <TableCell>
+                                            <StatusBadge tone={d.is_available ? 'success' : 'neutral'}>
+                                                {d.is_available ? 'Vigente' : d.is_active ? 'Fuera de fecha' : 'Inactivo'}
+                                            </StatusBadge>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="sm" onClick={() => setDiscount(d)} title="Editar">
+                                                <Pencil />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+
+                        {recentDiscounts.length > 0 && (
+                            <div className="space-y-2">
+                                <h3 className="text-sm font-medium">Últimos descuentos aplicados</h3>
+                                <ul className="divide-y rounded-md border text-sm">
+                                    {recentDiscounts.map((a, i) => (
+                                        <li key={i} className="flex flex-wrap justify-between gap-2 px-3 py-2">
+                                            <span>
+                                                {a.name} ({a.description}) · {a.target}
+                                                {a.reason && <span className="text-muted-foreground"> · {a.reason}</span>}
+                                            </span>
+                                            <span className="text-muted-foreground">
+                                                − {formatCents(a.amount_cents)} · {a.applied_by ?? '—'} · {formatDateTime(a.applied_at)}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
 
+            {discount && <DiscountDialog discount={discount === 'new' ? null : discount} types={discountTypes} onClose={() => setDiscount(null)} />}
             {service && <ServiceDialog service={service === 'new' ? null : service} onClose={() => setService(null)} />}
             {plan && (
                 <PlanDialog
@@ -335,6 +442,74 @@ function PlanDialog({ plan, services, onClose }: { plan: PlanRow | null; service
                                 value={data.validity_days}
                                 onChange={(e) => setData('validity_days', e.target.value)}
                             />
+                        </FormField>
+                    </div>
+                    <ActiveCheckbox checked={data.is_active} onChange={(v) => setData('is_active', v)} />
+                    <DialogFooter className="gap-2">
+                        <Button type="button" variant="secondary" onClick={onClose}>
+                            Cancelar
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            {processing && <LoaderCircle className="animate-spin" />}
+                            Guardar
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function DiscountDialog({ discount, types, onClose }: { discount: DiscountRow | null; types: Option[]; onClose: () => void }) {
+    const { data, setData, post, put, processing, errors } = useForm({
+        name: discount?.name ?? '',
+        type: discount?.type ?? 'porcentaje',
+        value: discount?.value ?? '',
+        valid_from: discount?.valid_from ?? todayIso(),
+        valid_until: discount?.valid_until ?? '',
+        is_active: discount?.is_active ?? true,
+    });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        const opts = { preserveScroll: true, onSuccess: onClose };
+        if (discount) put(route('admin.catalog.discounts.update', discount.id), opts);
+        else post(route('admin.catalog.discounts.store'), opts);
+    };
+
+    return (
+        <Dialog open onOpenChange={(o) => !o && onClose()}>
+            <DialogContent>
+                <form onSubmit={submit} className="space-y-4">
+                    <DialogHeader>
+                        <DialogTitle>{discount ? 'Editar descuento' : 'Nuevo descuento'}</DialogTitle>
+                    </DialogHeader>
+                    <FormField id="discount_name" label="Nombre" error={errors.name} required>
+                        <Input
+                            id="discount_name"
+                            value={data.name}
+                            onChange={(e) => setData('name', e.target.value)}
+                            maxLength={120}
+                            placeholder="Adulto mayor"
+                        />
+                    </FormField>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <FormField id="discount_type" label="Tipo" error={errors.type} required>
+                            <OptionSelect id="discount_type" value={data.type} onChange={(v) => setData('type', v)} options={types} />
+                        </FormField>
+                        <FormField
+                            id="discount_value"
+                            label={data.type === 'porcentaje' ? 'Porcentaje (1–100)' : 'Monto (S/)'}
+                            error={errors.value}
+                            required
+                        >
+                            <Input id="discount_value" inputMode="decimal" value={data.value} onChange={(e) => setData('value', e.target.value)} />
+                        </FormField>
+                        <FormField id="valid_from" label="Vigente desde" error={errors.valid_from} required>
+                            <Input id="valid_from" type="date" value={data.valid_from} onChange={(e) => setData('valid_from', e.target.value)} />
+                        </FormField>
+                        <FormField id="valid_until" label="Vigente hasta" error={errors.valid_until} hint="Vacío: sin fecha de fin">
+                            <Input id="valid_until" type="date" value={data.valid_until} onChange={(e) => setData('valid_until', e.target.value)} />
                         </FormField>
                     </div>
                     <ActiveCheckbox checked={data.is_active} onChange={(v) => setData('is_active', v)} />

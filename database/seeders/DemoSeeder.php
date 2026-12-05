@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\Role;
 use App\Models\Assessment;
 use App\Models\ClinicalRecord;
+use App\Models\Discount;
 use App\Models\PackagePlan;
 use App\Models\Patient;
 use App\Models\PatientBackground;
@@ -57,6 +58,12 @@ class DemoSeeder extends Seeder
         $this->seedClinicalHistories();
         $this->seedProgressNotes();
         $this->seedCatalog();
+
+        if (! Discount::exists()) {
+            Discount::create(['name' => 'Adulto mayor', 'type' => 'porcentaje', 'value' => 10, 'valid_from' => today()->startOfYear()->toDateString()]);
+            Discount::create(['name' => 'Convenio empresa', 'type' => 'monto', 'value' => 5000, 'valid_from' => today()->toDateString(), 'valid_until' => today()->addMonths(6)->toDateString()]);
+            $this->command?->info('Descuentos demo creados.');
+        }
     }
 
     /** MÃ³dulo 4: servicios, planes y algunos paquetes vendidos. */

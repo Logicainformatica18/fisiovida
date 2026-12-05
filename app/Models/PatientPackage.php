@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /**
  * Paquete vendido a un paciente (copia del plan al momento de la venta).
@@ -66,6 +67,11 @@ class PatientPackage extends Model
     public function allUsages(): HasMany
     {
         return $this->hasMany(PackageUsage::class);
+    }
+
+    public function discountApplication(): MorphOne
+    {
+        return $this->morphOne(DiscountApplication::class, 'discountable');
     }
 
     public function extensions(): HasMany

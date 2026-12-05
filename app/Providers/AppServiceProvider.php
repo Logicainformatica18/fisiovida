@@ -8,6 +8,8 @@ use App\Models\ClinicalRecord;
 use App\Models\ClinicalRevision;
 use App\Models\ClinicClosure;
 use App\Models\ConsentTemplate;
+use App\Models\Discount;
+use App\Models\DiscountApplication;
 use App\Models\PackagePlan;
 use App\Models\PackageUsage;
 use App\Models\Patient;
@@ -101,6 +103,8 @@ class AppServiceProvider extends ServiceProvider
             'package_plan' => PackagePlan::class,
             'patient_package' => PatientPackage::class,
             'package_usage' => PackageUsage::class,
+            'discount' => Discount::class,
+            'discount_application' => DiscountApplication::class,
         ]);
     }
 

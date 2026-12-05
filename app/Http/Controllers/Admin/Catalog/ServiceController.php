@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\Admin\Catalog;
 
+use App\Enums\DiscountType;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\DiscountPresenter;
+use App\Models\Discount;
+use App\Models\DiscountApplication;
 use App\Models\PackagePlan;
 use App\Models\Service;
+use App\Support\Audit;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,6 +46,23 @@ class ServiceController extends Controller
                 'validity_days' => $p->validity_days,
                 'is_active' => $p->is_active,
             ]),
+            'discounts' => Discount::orderByDesc('is_active')->orderBy('name')->get()->map(fn (Discount $d) => [
+                'id' => $d->id,
+                'name' => $d->name,
+                'type' => $d->type->value,
+                'value' => $d->type === DiscountType::Porcentaje ? (string) $d->value : Money::toDecimal($d->value),
+                'description' => $d->describe(),
+                'valid_from' => $d->valid_from->toDateString(),
+                'valid_until' => $d->valid_until?->toDateString(),
+                'is_active' => $d->is_active,
+                'is_available' => $d->isAvailable(),
+            ]),
+            'discountTypes' => DiscountType::options(),
+            'recentDiscounts' => DiscountApplication::with('applier:id,name')->latest('id')->limit(20)->get()
+                ->map(fn (DiscountApplication $a) => [
+                    ...DiscountPresenter::application($a),
+                    'target' => Audit::TYPES[$a->discountable_type] ?? $a->discountable_type,
+                ]),
         ]);
     }
 

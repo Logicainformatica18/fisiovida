@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Presenters\DiscountPresenter;
 use App\Http\Presenters\PackagePresenter;
 use App\Http\Presenters\PatientPresenter;
 use App\Models\PackagePlan;
 use App\Models\PackageUsage;
 use App\Models\Patient;
 use App\Models\PatientPackage;
+use App\Services\DiscountService;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +29,7 @@ class PatientPackageController extends Controller
         $patient->load('latestConsent');
         $packages = $patient->packages()
             ->withUsage()
-            ->with(['service:id,name', 'creator:id,name', 'allUsages.creator:id,name', 'extensions.creator:id,name'])
+            ->with(['service:id,name', 'creator:id,name', 'discountApplication.applier:id,name', 'allUsages.creator:id,name', 'extensions.creator:id,name'])
             ->orderByDesc('purchased_on')->orderByDesc('id')
             ->get();
 
@@ -40,18 +42,23 @@ class PatientPackageController extends Controller
                 'price_cents' => $p->price_cents,
                 'validity_days' => $p->validity_days,
             ]),
-            'can' => ['sell' => $request->user()->can('create', [PatientPackage::class, $patient])],
+            'discounts' => DiscountPresenter::available(),
+            'can' => [
+                'sell' => $request->user()->can('create', [PatientPackage::class, $patient]),
+                'manualDiscount' => $request->user()->isAdmin(),
+            ],
         ]);
     }
 
-    public function store(Request $request, Patient $patient): RedirectResponse
+    public function store(Request $request, Patient $patient, DiscountService $discounts): RedirectResponse
     {
         Gate::authorize('create', [PatientPackage::class, $patient]);
 
         $validated = $request->validate([
             'package_plan_id' => ['required', 'integer', 'exists:package_plans,id'],
             'purchased_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:'.now()->subYear()->toDateString()],
-        ], attributes: ['package_plan_id' => 'el paquete', 'purchased_on' => 'la fecha de compra']);
+            ...DiscountService::rules(),
+        ], attributes: ['package_plan_id' => 'el paquete', 'purchased_on' => 'la fecha de compra', ...DiscountService::attributes()]);
 
         $plan = PackagePlan::findOrFail($validated['package_plan_id']);
         if (! $plan->is_active) {
@@ -59,7 +66,19 @@ class PatientPackageController extends Controller
         }
 
         $package = $this->sell($patient, $plan, $validated['purchased_on']);
-        $package->save();
+        $discount = $discounts->resolve($validated, $package->list_price_cents, $request->user());
+
+        DB::transaction(function () use ($package, $discount, $discounts, $request) {
+            if ($discount) {
+                $package->discount_cents = $discount['amount_cents'];
+                $package->total_cents = $package->list_price_cents - $discount['amount_cents'];
+            }
+            $package->save();
+
+            if ($discount) {
+                $discounts->record($package, $discount, $request->user());
+            }
+        });
 
         return back()->with('success', "Paquete «{$package->name}» registrado.");
     }

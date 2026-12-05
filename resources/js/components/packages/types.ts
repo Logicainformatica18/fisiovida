@@ -18,6 +18,14 @@ export interface PatientPackageRow {
     list_price_cents: number;
     discount_cents: number;
     total_cents: number;
+    discount: {
+        name: string;
+        description: string;
+        amount_cents: number;
+        is_manual: boolean;
+        reason: string | null;
+        applied_by: string | null;
+    } | null;
     purchased_on: string;
     expires_on: string | null;
     status: 'activo' | 'agotado' | 'vencido' | 'anulado';

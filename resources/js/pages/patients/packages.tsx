@@ -1,3 +1,4 @@
+import { DiscountFields, type DiscountOption, emptyDiscount } from '@/components/discount-fields';
 import { FormField } from '@/components/form-field';
 import { OptionSelect } from '@/components/option-select';
 import { PACKAGE_TONE, type PatientPackageRow } from '@/components/packages/types';
@@ -22,7 +23,8 @@ interface Props {
     patient: PatientHeader;
     packages: PatientPackageRow[];
     plans: PlanOption[];
-    can: { sell: boolean };
+    discounts: DiscountOption[];
+    can: { sell: boolean; manualDiscount: boolean };
 }
 
 type Action =
@@ -31,7 +33,7 @@ type Action =
     | { type: 'cancel'; pkg: PatientPackageRow }
     | { type: 'revert'; pkg: PatientPackageRow; usageId: number };
 
-export default function PatientPackages({ patient, packages, plans, can }: Props) {
+export default function PatientPackages({ patient, packages, plans, discounts, can }: Props) {
     const [selling, setSelling] = useState(false);
     const [action, setAction] = useState<Action | null>(null);
     const close = () => setAction(null);
@@ -63,7 +65,15 @@ export default function PatientPackages({ patient, packages, plans, can }: Props
                 ))}
             </div>
 
-            {selling && <SellDialog patientId={patient.id} plans={plans} onClose={() => setSelling(false)} />}
+            {selling && (
+                <SellDialog
+                    patientId={patient.id}
+                    plans={plans}
+                    discounts={discounts}
+                    allowManual={can.manualDiscount}
+                    onClose={() => setSelling(false)}
+                />
+            )}
             {action?.type === 'use' && <UseDialog patientId={patient.id} pkg={action.pkg} onClose={close} />}
             {action?.type === 'extend' && <ExtendDialog patientId={patient.id} pkg={action.pkg} onClose={close} />}
             {action?.type === 'cancel' && (
@@ -143,7 +153,11 @@ function PackageCard({ pkg: p, onAction }: { pkg: PatientPackageRow; onAction: (
                 </div>
                 <div className="flex flex-wrap gap-x-6 gap-y-1">
                     <Money label="Precio">{formatCents(p.list_price_cents)}</Money>
-                    {p.discount_cents > 0 && <Money label="Descuento">− {formatCents(p.discount_cents)}</Money>}
+                    {p.discount_cents > 0 && (
+                        <Money label={`Descuento${p.discount ? ` (${p.discount.name}, ${p.discount.description})` : ''}`}>
+                            − {formatCents(p.discount_cents)}
+                        </Money>
+                    )}
                     <Money label="Total">{formatCents(p.total_cents)}</Money>
                 </div>
                 {p.cancelled_at && <p className="text-red-700 dark:text-red-400">Anulado: {p.cancel_reason}</p>}
@@ -238,8 +252,24 @@ function DialogShell({
     );
 }
 
-function SellDialog({ patientId, plans, onClose }: { patientId: number; plans: PlanOption[]; onClose: () => void }) {
-    const { data, setData, post, processing, errors } = useForm({ package_plan_id: plans[0]?.value ?? '', purchased_on: todayIso() });
+function SellDialog({
+    patientId,
+    plans,
+    discounts,
+    allowManual,
+    onClose,
+}: {
+    patientId: number;
+    plans: PlanOption[];
+    discounts: DiscountOption[];
+    allowManual: boolean;
+    onClose: () => void;
+}) {
+    const { data, setData, post, processing, errors } = useForm({
+        package_plan_id: plans[0]?.value ?? '',
+        purchased_on: todayIso(),
+        ...emptyDiscount,
+    });
     const plan = plans.find((p) => p.value === data.package_plan_id);
 
     const submit: FormEventHandler = (e) => {
@@ -268,9 +298,17 @@ function SellDialog({ patientId, plans, onClose }: { patientId: number; plans: P
                     onChange={(e) => setData('purchased_on', e.target.value)}
                 />
             </FormField>
+            <DiscountFields
+                data={data}
+                setData={setData}
+                errors={errors}
+                options={discounts}
+                allowManual={allowManual}
+                baseCents={plan?.price_cents ?? null}
+            />
             {plan && (
                 <p className="text-muted-foreground text-sm">
-                    Total: <span className="text-foreground font-medium">{formatCents(plan.price_cents)}</span>
+                    Precio: <span className="text-foreground font-medium">{formatCents(plan.price_cents)}</span>
                     {plan.validity_days ? ` · Vigencia de ${plan.validity_days} días` : ' · Sin vencimiento'}
                 </p>
             )}

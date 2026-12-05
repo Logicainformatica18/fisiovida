@@ -42,6 +42,7 @@ class Audit
         'package_plan' => 'Plan de paquete',
         'patient_package' => 'Paquete del paciente',
         'package_usage' => 'Sesión de paquete',
+        'discount' => 'Descuento',
     ];
 
     /**

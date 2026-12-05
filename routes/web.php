@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\Catalog\DiscountController;
 use App\Http\Controllers\Admin\Catalog\PackagePlanController;
 use App\Http\Controllers\Admin\Catalog\ServiceController;
 use App\Http\Controllers\Admin\Settings\BusinessHoursController;
@@ -135,6 +136,8 @@ Route::middleware('auth')->group(function () {
         Route::put('catalogo/servicios/{service}', [ServiceController::class, 'update'])->name('catalog.services.update');
         Route::post('catalogo/paquetes', [PackagePlanController::class, 'store'])->name('catalog.plans.store');
         Route::put('catalogo/paquetes/{plan}', [PackagePlanController::class, 'update'])->name('catalog.plans.update');
+        Route::post('catalogo/descuentos', [DiscountController::class, 'store'])->name('catalog.discounts.store');
+        Route::put('catalogo/descuentos/{discount}', [DiscountController::class, 'update'])->name('catalog.discounts.update');
     });
 });
 

@@ -60,3 +60,13 @@ segura. Cada una indica el módulo.
    Revertir un consumo, ampliar el vencimiento y anular: solo el admin, con motivo.
 6. **Anular** un paquete no borra nada; los pagos del paquete se gestionan en el
    Módulo 7.
+
+## Módulo 5 · Descuentos
+
+1. **Un solo descuento por venta o cargo** (no se acumulan).
+2. **El descuento se fija al aplicarlo:** cambiar o desactivar el descuento
+   después no modifica lo ya vendido.
+3. **Porcentaje entero** (1–100) y redondeo al céntimo más cercano; el monto fijo
+   nunca supera el precio (total mínimo S/ 0.00).
+4. **Vigencia por fecha de Lima**: el descuento vale desde `valid_from` hasta
+   `valid_until` inclusive.
