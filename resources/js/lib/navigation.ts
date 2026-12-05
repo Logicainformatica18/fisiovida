@@ -1,6 +1,6 @@
 import { type Can, type NavGroup, type NavItem, type SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
-import { Contact, House, ScrollText, Settings2, Tags, Users } from 'lucide-react';
+import { CalendarDays, Contact, House, ScrollText, Settings2, Tags, Users } from 'lucide-react';
 
 interface NavEntry extends NavItem {
     /** Permiso necesario para ver la opción (si no se indica, la ven todos). */
@@ -21,6 +21,7 @@ const groups: NavGroupEntry[] = [
         title: 'Principal',
         items: [
             { title: 'Inicio', href: '/dashboard', icon: House },
+            { title: 'Agenda', href: '/agenda', icon: CalendarDays },
             { title: 'Pacientes', href: '/pacientes', icon: Contact },
         ],
     },

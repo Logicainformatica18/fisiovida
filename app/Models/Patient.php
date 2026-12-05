@@ -104,6 +104,11 @@ class Patient extends Model
         return $this->hasMany(ClinicalRecord::class);
     }
 
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
     public function packages(): HasMany
     {
         return $this->hasMany(PatientPackage::class);

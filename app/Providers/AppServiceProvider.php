@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Appointment;
 use App\Models\Assessment;
 use App\Models\BusinessHour;
 use App\Models\ClinicalRecord;
@@ -104,6 +105,7 @@ class AppServiceProvider extends ServiceProvider
             'patient_package' => PatientPackage::class,
             'package_usage' => PackageUsage::class,
             'discount' => Discount::class,
+            'appointment' => Appointment::class,
             'discount_application' => DiscountApplication::class,
         ]);
     }

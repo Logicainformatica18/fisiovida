@@ -70,3 +70,20 @@ segura. Cada una indica el módulo.
    nunca supera el precio (total mínimo S/ 0.00).
 4. **Vigencia por fecha de Lima**: el descuento vale desde `valid_from` hasta
    `valid_until` inclusive.
+
+## Módulo 6 · Agenda
+
+1. **Todos los roles** gestionan citas (crear, reprogramar, confirmar, marcar
+   atendida/no asistió, cancelar con motivo). La cita no contiene datos clínicos.
+2. **Horario estricto:** no se puede agendar fuera del horario de atención ni en
+   feriados/cierres. Para una excepción, el admin ajusta el horario o el cierre.
+3. **Solo "cancelada" libera el horario**; "no asistió" lo sigue ocupando (queda
+   registro de la hora reservada).
+4. **Marcar "atendida"** solo desde el día de la cita; descuenta la sesión del
+   paquete si la cita usa uno. Si se revierte el estado, la sesión se devuelve.
+5. **Precio de la cita** = precio del servicio al reservar (copia); si usa paquete,
+   S/ 0.00 (ya se paga con el paquete).
+6. La **nota de la cita** es administrativa, pero se guarda cifrada por si
+   contiene información sensible.
+7. **Cuadrícula de 15 minutos** para elegir la hora; la duración por defecto es la
+   del servicio o la configurada en la clínica.

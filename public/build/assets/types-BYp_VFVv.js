@@ -1,0 +1,1 @@
+const r={programada:"info",confirmada:"success",atendida:"neutral",no_asistio:"warning",cancelada:"danger"};function o(a){const[t,n]=a.split(":").map(Number);return t*60+n}function i(a){return`${String(Math.floor(a/60)).padStart(2,"0")}:${String(a%60).padStart(2,"0")}`}export{r as S,i as f,o as t};

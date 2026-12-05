@@ -43,6 +43,7 @@ class Audit
         'patient_package' => 'Paquete del paciente',
         'package_usage' => 'Sesión de paquete',
         'discount' => 'Descuento',
+        'appointment' => 'Cita',
     ];
 
     /**

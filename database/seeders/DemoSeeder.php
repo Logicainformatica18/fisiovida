@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AppointmentStatus;
 use App\Enums\Role;
+use App\Models\Appointment;
 use App\Models\Assessment;
 use App\Models\ClinicalRecord;
 use App\Models\Discount;
@@ -64,6 +66,48 @@ class DemoSeeder extends Seeder
             Discount::create(['name' => 'Convenio empresa', 'type' => 'monto', 'value' => 5000, 'valid_from' => today()->toDateString(), 'valid_until' => today()->addMonths(6)->toDateString()]);
             $this->command?->info('Descuentos demo creados.');
         }
+
+        $this->seedAppointments();
+    }
+
+    /** Módulo 6: citas de esta semana y la siguiente (sin cruces, horario L–V). */
+    private function seedAppointments(): void
+    {
+        if (Appointment::exists()) {
+            return;
+        }
+
+        $physios = User::attending()->orderBy('id')->get();
+        $service = Service::orderBy('id')->first();
+        $patients = Patient::orderBy('id')->limit(20)->get();
+        if ($physios->isEmpty() || ! $service || $patients->isEmpty()) {
+            return;
+        }
+
+        $day = today()->startOfWeek();
+        $n = 0;
+        for ($d = 0; $d < 12; $d++, $day = $day->addDay()) {
+            if ($day->isWeekend()) {
+                continue;
+            }
+            foreach ($physios as $p => $physio) {
+                foreach ([9, 11, 15, 17] as $h => $hour) {
+                    $patient = $patients[($n++ * 7 + $p) % $patients->count()];
+                    $start = $day->copy()->setTime($hour + $p, 0);
+                    $past = $start->isPast();
+                    Appointment::forceCreate([
+                        'patient_id' => $patient->id,
+                        'professional_id' => $physio->id,
+                        'service_id' => $service->id,
+                        'starts_at' => $start,
+                        'ends_at' => $start->copy()->addMinutes($service->duration_minutes),
+                        'status' => $past ? ($n % 9 === 0 ? AppointmentStatus::NoAsistio : AppointmentStatus::Atendida) : ($h % 2 ? AppointmentStatus::Confirmada : AppointmentStatus::Programada),
+                        'price_cents' => $service->price_cents,
+                    ]);
+                }
+            }
+        }
+        $this->command?->info("{$n} citas demo creadas.");
     }
 
     /** MÃ³dulo 4: servicios, planes y algunos paquetes vendidos. */

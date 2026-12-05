@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\Settings\ClinicSettingsController;
 use App\Http\Controllers\Admin\Settings\ConsentTemplateController;
 use App\Http\Controllers\Admin\Settings\ServerStatusController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\Clinical\AssessmentController;
 use App\Http\Controllers\Clinical\ClinicalHistoryController;
 use App\Http\Controllers\Clinical\ClinicalRecordController;
@@ -25,6 +26,15 @@ Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    // Agenda (Módulo 6).
+    Route::get('agenda', [AgendaController::class, 'index'])->name('agenda.index');
+    Route::post('agenda/citas', [AgendaController::class, 'store'])->name('agenda.store');
+    Route::put('agenda/citas/{appointment}', [AgendaController::class, 'update'])->name('agenda.update');
+    Route::post('agenda/citas/{appointment}/estado', [AgendaController::class, 'status'])->name('agenda.status');
+    Route::post('agenda/citas/{appointment}/cancelar', [AgendaController::class, 'cancel'])->name('agenda.cancel');
+    Route::get('agenda/buscar-pacientes', [AgendaController::class, 'searchPatients'])->name('agenda.patients');
+    Route::get('pacientes/{patient}/citas', [AgendaController::class, 'patientAppointments'])->name('patients.appointments');
 
     // Pacientes (autorización en PatientPolicy).
     Route::resource('pacientes', PatientController::class)
