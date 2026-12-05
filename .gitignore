@@ -3,7 +3,8 @@
 /node_modules
 
 # Compilación del frontend
-/public/build
+# public/build SÍ se versiona: Hostinger despliega desde GitHub sin Node.
+# Ejecutar "npm run build" antes de cada commit.
 /public/hot
 /bootstrap/ssr
 

@@ -1,0 +1,27 @@
+# FisioVida - despliegue en Hostinger (el repositorio se publica en public_html).
+# Todo se sirve desde public/. El resto del proyecto (.env, vendor, storage,
+# código, .git) nunca es accesible desde el navegador.
+
+Options -Indexes
+
+# Sin mod_rewrite no se puede proteger el proyecto: se deniega todo.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Archivos y carpetas que empiezan con punto (.env, .git/, .htaccess...): 403.
+    # Se permite /.well-known/ (validación de certificados SSL).
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+    # Todo lo demás se atiende desde public/ (redirección interna: la URL no cambia).
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Respaldo por si algún archivo con punto llegara a servirse directamente.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
