@@ -16,6 +16,7 @@ interface Settings {
     phone: string | null;
     email: string | null;
     receipt_footer: string | null;
+    anpd_registration: string | null;
     default_appointment_minutes: number;
     active_patient_days: number;
 }
@@ -28,6 +29,7 @@ export default function ClinicSettings({ settings }: { settings: Settings }) {
         phone: settings.phone ?? '',
         email: settings.email ?? '',
         receipt_footer: settings.receipt_footer ?? '',
+        anpd_registration: settings.anpd_registration ?? '',
         default_appointment_minutes: String(settings.default_appointment_minutes),
         active_patient_days: String(settings.active_patient_days),
     });
@@ -70,6 +72,21 @@ export default function ClinicSettings({ settings }: { settings: Settings }) {
                             />
                         </Field>
                     </div>
+                </section>
+
+                <section className="space-y-4">
+                    <HeadingSmall
+                        title="Protección de datos personales"
+                        description="Aparece en el texto del consentimiento. Si está vacío, el documento impreso muestra [en trámite]."
+                    />
+                    <Field id="anpd_registration" label="N.° de inscripción del banco de datos ante la ANPD" error={errors.anpd_registration}>
+                        <Input
+                            id="anpd_registration"
+                            value={data.anpd_registration}
+                            onChange={(e) => setData('anpd_registration', e.target.value)}
+                            placeholder="[en trámite]"
+                        />
+                    </Field>
                 </section>
 
                 <section className="space-y-4">

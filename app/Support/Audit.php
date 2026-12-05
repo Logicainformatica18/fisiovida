@@ -29,6 +29,9 @@ class Audit
         'clinic_settings' => 'Datos de la clínica',
         'business_hour' => 'Horario de atención',
         'clinic_closure' => 'Feriado o cierre',
+        'patient' => 'Paciente',
+        'patient_consent' => 'Consentimiento',
+        'consent_template' => 'Plantilla de consentimiento',
     ];
 
     /**

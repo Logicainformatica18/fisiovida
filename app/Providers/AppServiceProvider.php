@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Models\BusinessHour;
 use App\Models\ClinicClosure;
+use App\Models\ConsentTemplate;
+use App\Models\Patient;
+use App\Models\PatientConsent;
 use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Auth\Events\Failed;
@@ -75,6 +78,9 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'business_hour' => BusinessHour::class,
             'clinic_closure' => ClinicClosure::class,
+            'patient' => Patient::class,
+            'patient_consent' => PatientConsent::class,
+            'consent_template' => ConsentTemplate::class,
         ]);
     }
 

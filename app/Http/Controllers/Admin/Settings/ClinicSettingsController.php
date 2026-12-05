@@ -31,6 +31,7 @@ class ClinicSettingsController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
             'receipt_footer' => ['nullable', 'string', 'max:500'],
+            'anpd_registration' => ['nullable', 'string', 'max:50'],
             'default_appointment_minutes' => ['required', 'integer', 'min:15', 'max:240'],
             'active_patient_days' => ['required', 'integer', 'min:7', 'max:365'],
         ], attributes: [
@@ -39,6 +40,7 @@ class ClinicSettingsController extends Controller
             'address' => 'la dirección',
             'phone' => 'el teléfono',
             'receipt_footer' => 'el pie del recibo',
+            'anpd_registration' => 'el N.° de inscripción ante la ANPD',
             'default_appointment_minutes' => 'la duración de cita',
             'active_patient_days' => 'los días de paciente activo',
         ]);

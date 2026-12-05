@@ -2,8 +2,12 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasOptions;
+
 enum Role: string
 {
+    use HasOptions;
+
     case Admin = 'admin';
     case Fisioterapeuta = 'fisioterapeuta';
     case Recepcion = 'recepcion';
@@ -15,11 +19,5 @@ enum Role: string
             self::Fisioterapeuta => 'Fisioterapeuta',
             self::Recepcion => 'Recepción',
         };
-    }
-
-    /** @return list<array{value: string, label: string}> */
-    public static function options(): array
-    {
-        return array_map(fn (self $role) => ['value' => $role->value, 'label' => $role->label()], self::cases());
     }
 }

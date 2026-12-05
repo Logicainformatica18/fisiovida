@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\Role;
+use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -34,5 +35,16 @@ class DemoSeeder extends Seeder
         }
 
         $this->command?->info('Usuarios demo listos (contraseña: '.self::PASSWORD.').');
+
+        // 30 pacientes ficticios: con y sin consentimiento, algunos menores.
+        if (Patient::withTrashed()->count() === 0) {
+            Patient::factory()->count(18)->withConsent()->create();
+            Patient::factory()->count(3)->withConsent(media: false)->create();
+            Patient::factory()->count(4)->minor()->withConsent()->create();
+            Patient::factory()->count(4)->create();
+            Patient::factory()->minor()->create();
+
+            $this->command?->info('30 pacientes demo creados.');
+        }
     }
 }

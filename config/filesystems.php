@@ -38,6 +38,17 @@ return [
             'report' => false,
         ],
 
+        // Archivos de pacientes (consentimientos firmados, fotos, videos).
+        // PRIVADO: sin URL pública; se sirven con URLs firmadas temporales.
+        'clinic' => [
+            'driver' => 'local',
+            'root' => storage_path('app/clinic'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

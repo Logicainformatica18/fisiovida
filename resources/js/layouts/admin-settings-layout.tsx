@@ -11,6 +11,7 @@ const items: NavItem[] = [
     { title: 'Datos de la clínica', href: '/admin/configuracion/clinica' },
     { title: 'Horario de atención', href: '/admin/configuracion/horario' },
     { title: 'Feriados y cierres', href: '/admin/configuracion/feriados' },
+    { title: 'Consentimiento', href: '/admin/configuracion/consentimiento' },
     { title: 'Servidor', href: '/admin/configuracion/servidor' },
 ];
 
@@ -28,7 +29,7 @@ export default function AdminSettingsLayout({ title, children }: PropsWithChildr
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={title} />
             <div className="px-4 py-6">
-                <Heading title="Configuración de la clínica" description="Datos generales, horario, feriados y estado del servidor" />
+                <Heading title="Configuración de la clínica" description="Datos generales, horario, feriados, consentimiento y estado del servidor" />
 
                 <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-12">
                     <aside className="w-full lg:w-52">

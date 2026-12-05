@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAuditColumns;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -19,12 +19,10 @@ class ClinicClosure extends Model
 
     protected $fillable = ['date', 'reason'];
 
-    /** Se guarda siempre como Y-m-d (el cast "date" guardaría también la hora). */
-    protected function date(): Attribute
+    protected function casts(): array
     {
-        return Attribute::make(
-            get: fn (?string $value) => $value ? CarbonImmutable::parse($value)->startOfDay() : null,
-            set: fn ($value) => CarbonImmutable::parse($value)->toDateString(),
-        );
+        return [
+            'date' => DateOnly::class,
+        ];
     }
 }

@@ -19,7 +19,12 @@ return [
     'media' => [
         'max_image_mb' => (int) env('MEDIA_MAX_IMAGE_MB', 10),
         'max_video_mb' => (int) env('MEDIA_MAX_VIDEO_MB', 100),
+        // Minutos de validez de las URLs firmadas de archivos privados.
+        'url_ttl_minutes' => (int) env('MEDIA_URL_TTL_MINUTES', 30),
     ],
+
+    // Documento firmado del consentimiento: PDF, JPG o PNG.
+    'consent_document_max_mb' => 10,
 
     /*
     | Valores iniciales de Administración > Configuración > Datos de la clínica.
@@ -32,6 +37,7 @@ return [
         'phone' => null,
         'email' => null,
         'receipt_footer' => null,
+        'anpd_registration' => null, // N.° de inscripción del banco de datos ante la ANPD
         'default_appointment_minutes' => 60,
         'active_patient_days' => 60,
     ],

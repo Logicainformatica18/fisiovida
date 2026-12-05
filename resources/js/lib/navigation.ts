@@ -1,6 +1,6 @@
 import { type Can, type NavGroup, type NavItem, type SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
-import { House, ScrollText, Settings2, Users } from 'lucide-react';
+import { Contact, House, ScrollText, Settings2, Users } from 'lucide-react';
 
 interface NavEntry extends NavItem {
     /** Permiso necesario para ver la opción (si no se indica, la ven todos). */
@@ -19,7 +19,10 @@ interface NavGroupEntry {
 const groups: NavGroupEntry[] = [
     {
         title: 'Principal',
-        items: [{ title: 'Inicio', href: '/dashboard', icon: House }],
+        items: [
+            { title: 'Inicio', href: '/dashboard', icon: House },
+            { title: 'Pacientes', href: '/pacientes', icon: Contact },
+        ],
     },
     {
         title: 'Administración',
