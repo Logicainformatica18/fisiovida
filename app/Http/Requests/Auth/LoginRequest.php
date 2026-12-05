@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,11 +43,20 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // Solo inician sesión las cuentas activas. attemptWhen dispara el evento
+        // Failed (que queda en auditoría) también cuando la cuenta está desactivada.
+        $credentials = $this->only('email', 'password');
+
+        if (! Auth::attemptWhen($credentials, fn (User $user) => $user->is_active, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            /** @var User|null $attempted */
+            $attempted = Auth::getLastAttempted();
+            $inactive = $attempted && ! $attempted->is_active
+                && Auth::getProvider()->validateCredentials($attempted, $credentials);
+
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'email' => $inactive ? __('auth.inactive') : __('auth.failed'),
             ]);
         }
 

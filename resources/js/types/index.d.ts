@@ -1,8 +1,19 @@
 import { LucideIcon } from 'lucide-react';
 import type { Config } from 'ziggy-js';
 
+export type RoleValue = 'admin' | 'fisioterapeuta' | 'recepcion';
+
+/** Permisos para mostrar/ocultar en la interfaz. La autorización real está en el servidor. */
+export interface Can {
+    manageUsers: boolean;
+    manageSettings: boolean;
+    viewAudit: boolean;
+    viewClinical: boolean;
+}
+
 export interface Auth {
     user: User;
+    can: Can;
 }
 
 export interface BreadcrumbItem {
@@ -35,9 +46,27 @@ export interface User {
     id: number;
     name: string;
     email: string;
+    role: RoleValue;
+    role_label: string;
+    attends_patients: boolean;
     avatar?: string;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    [key: string]: unknown;
+}
+
+/** Opción de un select (value siempre string). */
+export interface Option {
+    value: string;
+    label: string;
+}
+
+/** Paginador de Laravel (paginate()) tal como llega a Inertia. */
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+    links: { url: string | null; label: string; active: boolean }[];
 }

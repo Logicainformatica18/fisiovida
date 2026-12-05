@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -31,9 +32,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => [
-                'user' => $request->user(),
-            ],
+            'auth' => fn (): array => $this->authData($request),
             'ziggy' => fn (): array => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
@@ -43,6 +42,38 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * Solo los campos necesarios del usuario y sus permisos para la interfaz.
+     * (La autorización real siempre se comprueba en el servidor.)
+     *
+     * @return array{user: array<string, mixed>|null, can: array<string, bool>}
+     */
+    private function authData(Request $request): array
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return ['user' => null, 'can' => []];
+        }
+
+        return [
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role->value,
+                'role_label' => $user->role->label(),
+                'attends_patients' => $user->attends_patients,
+            ],
+            'can' => [
+                'manageUsers' => $user->can('viewAny', User::class),
+                'manageSettings' => $user->can('manage-settings'),
+                'viewAudit' => $user->can('view-audit'),
+                'viewClinical' => $user->can('view-clinical'),
+            ],
         ];
     }
 }

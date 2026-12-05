@@ -114,11 +114,8 @@ return [
         'title' => 'el título',
         'file' => 'el archivo',
         'files' => 'los archivos',
-        'volume' => 'el volumen',
-        'master_volume' => 'el volumen general',
-        'start' => 'el inicio',
-        'end' => 'el final',
-        'separation_model' => 'el modelo de separación',
+        'phone' => 'el teléfono',
+        'date' => 'la fecha',
     ],
 
 ];

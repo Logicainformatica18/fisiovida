@@ -2,12 +2,13 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Http\Controllers\Auth\ForcedPasswordChangeController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use Illuminate\Support\Facades\Route;
 
 // El registro público está desactivado: los usuarios los crea un administrador
-// (por ahora con "php artisan usuario:crear").
+// (Administración > Usuarios, o "php artisan usuario:crear").
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -35,4 +36,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
+
+    // Cambio obligatorio de la contraseña temporal (ver EnsureAccountIsUsable).
+    Route::get('cambiar-contrasena', [ForcedPasswordChangeController::class, 'edit'])
+        ->name('password.force');
+
+    Route::put('cambiar-contrasena', [ForcedPasswordChangeController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('password.force.update');
 });

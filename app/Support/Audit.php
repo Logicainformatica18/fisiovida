@@ -21,10 +21,6 @@ class Audit
         'login' => 'Inició sesión',
         'logout' => 'Cerró sesión',
         'login_failed' => 'Intento de acceso fallido',
-        'password_reset' => 'Restableció la contraseña',
-        'password_changed' => 'Cambió su contraseña',
-        'activated' => 'Activó',
-        'deactivated' => 'Desactivó',
     ];
 
     /** Nombres legibles de los tipos de registro (alias del morph map). */

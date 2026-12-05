@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use RuntimeException;
@@ -27,6 +28,9 @@ class AdminUserSeeder extends Seeder
 
         $user = User::firstOrNew(['email' => mb_strtolower($email)]);
         $user->name = config('fisiovida.admin.name') ?: 'Administrador';
+        $user->role = Role::Admin;
+        $user->attends_patients = $user->exists ? $user->attends_patients : true;
+        $user->is_active = true;
 
         // Solo se fija la contraseña al crearlo: volver a sembrar no pisa un cambio posterior.
         if (! $user->exists) {

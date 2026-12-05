@@ -2,9 +2,21 @@
 
 namespace App\Providers;
 
+use App\Models\BusinessHour;
+use App\Models\ClinicClosure;
+use App\Models\User;
+use App\Support\Audit;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,6 +27,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->registerAuditColumnsMacro();
+        $this->registerMorphMap();
+        $this->registerAuthorization();
+        $this->registerAuthAuditListeners();
+
+        // Misma política de contraseñas en toda la app (también en usuario:crear).
+        Password::defaults(fn () => Password::min(12)->letters()->numbers());
+
         // Correo de "recuperar contraseña" en español.
         ResetPassword::toMailUsing(function ($notifiable, string $token) {
             $url = url(route('password.reset', [
@@ -33,5 +53,53 @@ class AppServiceProvider extends ServiceProvider
                 ->line('Si no solicitaste este cambio, puedes ignorar este mensaje.')
                 ->salutation('Saludos, '.config('app.name'));
         });
+    }
+
+    /** $table->auditColumns(): created_by y updated_by (FK a users). */
+    private function registerAuditColumnsMacro(): void
+    {
+        Blueprint::macro('auditColumns', function () {
+            /** @var Blueprint $this */
+            $this->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $this->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+        });
+    }
+
+    /**
+     * Alias cortos en las columnas *_type (auditoría, relaciones polimórficas).
+     * enforceMorphMap obliga a registrar aquí cada modelo nuevo.
+     */
+    private function registerMorphMap(): void
+    {
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'business_hour' => BusinessHour::class,
+            'clinic_closure' => ClinicClosure::class,
+        ]);
+    }
+
+    private function registerAuthorization(): void
+    {
+        Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
+        Gate::define('view-audit', fn (User $user) => $user->isAdmin());
+        Gate::define('view-clinical', fn (User $user) => $user->canSeeClinicalData());
+    }
+
+    private function registerAuthAuditListeners(): void
+    {
+        Event::listen(Login::class, fn (Login $event) => Audit::record('login', userId: $event->user->getAuthIdentifier()));
+
+        Event::listen(Logout::class, function (Logout $event) {
+            if ($event->user) {
+                Audit::record('logout', userId: $event->user->getAuthIdentifier());
+            }
+        });
+
+        // Guarda el correo intentado (dato del personal, no del paciente), nunca la contraseña.
+        Event::listen(Failed::class, fn (Failed $event) => Audit::record(
+            'login_failed',
+            meta: ['email' => mb_substr((string) ($event->credentials['email'] ?? ''), 0, 255)],
+            userId: $event->user?->getAuthIdentifier(),
+        ));
     }
 }
