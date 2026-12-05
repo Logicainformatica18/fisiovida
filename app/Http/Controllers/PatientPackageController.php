@@ -29,6 +29,7 @@ class PatientPackageController extends Controller
         $patient->load('latestConsent');
         $packages = $patient->packages()
             ->withUsage()
+            ->withPaid()
             ->with(['service:id,name', 'creator:id,name', 'discountApplication.applier:id,name', 'allUsages.creator:id,name', 'extensions.creator:id,name'])
             ->orderByDesc('purchased_on')->orderByDesc('id')
             ->get();
@@ -168,6 +169,10 @@ class PatientPackageController extends Controller
         Gate::authorize('cancel', $package);
 
         $validated = $request->validate(['reason' => ['required', 'string', 'max:500']], attributes: ['reason' => 'el motivo']);
+
+        if ($package->hasActivePayments()) {
+            throw ValidationException::withMessages(['reason' => 'El paquete tiene pagos: anúlalos primero desde la pestaña Pagos.']);
+        }
 
         $package->forceFill(['cancelled_at' => now(), 'cancelled_by' => $request->user()->id, 'cancel_reason' => $validated['reason']])->save();
 

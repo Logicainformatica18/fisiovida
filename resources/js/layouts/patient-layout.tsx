@@ -41,6 +41,7 @@ export default function PatientLayout({
             : []),
         { title: 'Citas', href: `${base}/citas`, match: `${base}/citas` },
         { title: 'Paquetes', href: `${base}/paquetes`, match: `${base}/paquetes` },
+        { title: 'Pagos', href: `${base}/pagos`, match: `${base}/pagos` },
         { title: 'Consentimiento', href: `${base}/consentimiento`, match: `${base}/consentimiento` },
     ];
     const path = url.split('?')[0];

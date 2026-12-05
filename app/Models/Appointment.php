@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AppointmentStatus;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAuditColumns;
+use App\Models\Concerns\HasPayments;
 use Carbon\CarbonImmutable;
 use Database\Factories\AppointmentFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /**
  * Cita de la agenda.
@@ -23,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Appointment extends Model
 {
     /** @use HasFactory<AppointmentFactory> */
-    use Auditable, HasAuditColumns, HasFactory;
+    use Auditable, HasAuditColumns, HasFactory, HasPayments;
 
     protected $fillable = ['patient_id', 'professional_id', 'service_id', 'patient_package_id', 'starts_at', 'ends_at', 'price_cents', 'notes'];
 
@@ -35,6 +37,7 @@ class Appointment extends Model
             'ends_at' => 'immutable_datetime',
             'cancelled_at' => 'datetime',
             'price_cents' => 'integer',
+            'discount_cents' => 'integer',
             'notes' => 'encrypted',
         ];
     }
@@ -63,6 +66,17 @@ class Appointment extends Model
     public function packageUsage(): HasOne
     {
         return $this->hasOne(PackageUsage::class)->whereNull('reverted_at');
+    }
+
+    public function discountApplication(): MorphOne
+    {
+        return $this->morphOne(DiscountApplication::class, 'discountable');
+    }
+
+    /** Lo que se cobra: precio − descuento; no asistió y cancelada no se cobran. */
+    public function chargeCents(): int
+    {
+        return $this->status->isChargeable() ? max(0, $this->price_cents - $this->discount_cents) : 0;
     }
 
     /** Citas que ocupan horario y se cruzan con [start, end). */

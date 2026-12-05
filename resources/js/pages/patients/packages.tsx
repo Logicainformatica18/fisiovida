@@ -159,6 +159,8 @@ function PackageCard({ pkg: p, onAction }: { pkg: PatientPackageRow; onAction: (
                         </Money>
                     )}
                     <Money label="Total">{formatCents(p.total_cents)}</Money>
+                    {!p.cancelled_at && <Money label="Pagado">{formatCents(p.paid_cents)}</Money>}
+                    {!p.cancelled_at && p.balance_cents > 0 && <Money label="Saldo">{formatCents(p.balance_cents)}</Money>}
                 </div>
                 {p.cancelled_at && <p className="text-red-700 dark:text-red-400">Anulado: {p.cancel_reason}</p>}
                 {p.extensions.map((e, i) => (

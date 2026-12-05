@@ -54,6 +54,10 @@ class AppointmentScheduler
                 'notes' => $data['notes'],
             ]);
 
+            if ($priceChanged && $appointment->exists && ($appointment->discount_cents > 0 || $appointment->hasActivePayments())) {
+                throw ValidationException::withMessages(['service_id' => 'La cita tiene pagos o un descuento: no se puede cambiar el servicio ni el paquete.']);
+            }
+
             if ($priceChanged) {
                 $appointment->price_cents = $package ? 0 : (int) (Service::find($serviceId)?->price_cents ?? 0);
             }
@@ -79,6 +83,10 @@ class AppointmentScheduler
             throw ValidationException::withMessages(['status' => 'Solo se puede marcar el día de la cita o después.']);
         }
 
+        if ($status === AppointmentStatus::NoAsistio && $appointment->hasActivePayments()) {
+            throw ValidationException::withMessages(['status' => 'La cita tiene pagos: el administrador debe anularlos antes.']);
+        }
+
         DB::transaction(function () use ($appointment, $status) {
             $wasAttended = $appointment->status === AppointmentStatus::Atendida;
             $appointment->status = $status;
@@ -96,6 +104,10 @@ class AppointmentScheduler
     {
         if ($appointment->status === AppointmentStatus::Cancelada) {
             return;
+        }
+
+        if ($appointment->hasActivePayments()) {
+            throw ValidationException::withMessages(['reason' => 'La cita tiene pagos: el administrador debe anularlos antes de cancelarla.']);
         }
 
         DB::transaction(function () use ($appointment, $reason, $user) {

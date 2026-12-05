@@ -1,3 +1,12 @@
+export interface DiscountInfo {
+    name: string;
+    description: string;
+    amount_cents: number;
+    is_manual: boolean;
+    reason: string | null;
+    applied_by: string | null;
+}
+
 export interface PackageUsageRow {
     id: number;
     used_on: string;
@@ -18,14 +27,9 @@ export interface PatientPackageRow {
     list_price_cents: number;
     discount_cents: number;
     total_cents: number;
-    discount: {
-        name: string;
-        description: string;
-        amount_cents: number;
-        is_manual: boolean;
-        reason: string | null;
-        applied_by: string | null;
-    } | null;
+    paid_cents: number;
+    balance_cents: number;
+    discount: DiscountInfo | null;
     purchased_on: string;
     expires_on: string | null;
     status: 'activo' | 'agotado' | 'vencido' | 'anulado';

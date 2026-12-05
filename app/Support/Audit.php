@@ -44,6 +44,7 @@ class Audit
         'package_usage' => 'Sesión de paquete',
         'discount' => 'Descuento',
         'appointment' => 'Cita',
+        'payment' => 'Pago',
     ];
 
     /**

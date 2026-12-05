@@ -12,15 +12,17 @@ use App\Models\PackagePlan;
 use App\Models\Patient;
 use App\Models\PatientBackground;
 use App\Models\PatientPackage;
+use App\Models\Payment;
 use App\Models\ProgressNote;
 use App\Models\Service;
 use App\Models\User;
+use App\Services\PaymentService;
 use Illuminate\Database\Seeder;
 
 /**
- * Datos FICTICIOS para probar en local. Nunca se ejecuta en producciÃ³n
+ * Datos FICTICIOS para probar en local. Nunca se ejecuta en producción
  * (DatabaseSeeder solo lo llama con APP_ENV=local).
- * ContraseÃ±a de todos los usuarios demo: Demo12345678
+ * Contraseña de todos los usuarios demo: Demo12345678
  */
 class DemoSeeder extends Seeder
 {
@@ -29,8 +31,8 @@ class DemoSeeder extends Seeder
     public function run(): void
     {
         $users = [
-            ['name' => 'LucÃ­a Paredes (demo)', 'email' => 'fisio1@fisiovida.test', 'role' => Role::Fisioterapeuta, 'agenda_color' => '#0ea5e9'],
-            ['name' => 'Diego RamÃ­rez (demo)', 'email' => 'fisio2@fisiovida.test', 'role' => Role::Fisioterapeuta, 'agenda_color' => '#22c55e'],
+            ['name' => 'Lucía Paredes (demo)', 'email' => 'fisio1@fisiovida.test', 'role' => Role::Fisioterapeuta, 'agenda_color' => '#0ea5e9'],
+            ['name' => 'Diego Ramírez (demo)', 'email' => 'fisio2@fisiovida.test', 'role' => Role::Fisioterapeuta, 'agenda_color' => '#22c55e'],
             ['name' => 'Rosa Quispe (demo)', 'email' => 'recepcion@fisiovida.test', 'role' => Role::Recepcion, 'agenda_color' => null],
         ];
 
@@ -44,7 +46,7 @@ class DemoSeeder extends Seeder
             $user->save();
         }
 
-        $this->command?->info('Usuarios demo listos (contraseÃ±a: '.self::PASSWORD.').');
+        $this->command?->info('Usuarios demo listos (contraseña: '.self::PASSWORD.').');
 
         // 30 pacientes ficticios: con y sin consentimiento, algunos menores.
         if (Patient::withTrashed()->count() === 0) {
@@ -68,6 +70,39 @@ class DemoSeeder extends Seeder
         }
 
         $this->seedAppointments();
+        $this->seedPayments();
+    }
+
+    /** Módulo 7: pagos de algunas citas atendidas y de los paquetes (algunos parciales). */
+    private function seedPayments(): void
+    {
+        if (Payment::exists()) {
+            return;
+        }
+
+        $service = app(PaymentService::class);
+        $methods = ['efectivo', 'yape', 'plin', 'tarjeta', 'transferencia'];
+        $n = 0;
+
+        Appointment::where('status', AppointmentStatus::Atendida)->where('price_cents', '>', 0)->orderBy('starts_at')->get()
+            ->each(function (Appointment $a, int $i) use ($service, $methods, &$n) {
+                if ($i % 4 === 3) {
+                    return; // algunas quedan como deuda
+                }
+                $service->register($a->patient, ['paid_on' => $a->starts_at->toDateString(), 'method' => $methods[$i % 5], 'reference' => null, 'notes' => null], [
+                    ['type' => 'appointment', 'id' => $a->id, 'amount_cents' => $i % 7 === 0 ? intdiv($a->chargeCents(), 2) : $a->chargeCents()],
+                ]);
+                $n++;
+            });
+
+        PatientPackage::whereNull('cancelled_at')->get()->each(function (PatientPackage $p, int $i) use ($service, &$n) {
+            $service->register($p->patient, ['paid_on' => $p->purchased_on->toDateString(), 'method' => 'transferencia', 'reference' => 'OP'.(1000 + $i), 'notes' => null], [
+                ['type' => 'patient_package', 'id' => $p->id, 'amount_cents' => $i % 2 ? intdiv($p->total_cents, 2) : $p->total_cents],
+            ]);
+            $n++;
+        });
+
+        $this->command?->info("{$n} pagos demo creados.");
     }
 
     /** Módulo 6: citas de esta semana y la siguiente (sin cruces, horario L–V). */
@@ -110,15 +145,15 @@ class DemoSeeder extends Seeder
         $this->command?->info("{$n} citas demo creadas.");
     }
 
-    /** MÃ³dulo 4: servicios, planes y algunos paquetes vendidos. */
+    /** Módulo 4: servicios, planes y algunos paquetes vendidos. */
     private function seedCatalog(): void
     {
         if (Service::exists()) {
             return;
         }
 
-        $session = Service::create(['name' => 'SesiÃ³n de fisioterapia', 'duration_minutes' => 60, 'price_cents' => 8000, 'color' => '#0ea5e9']);
-        Service::create(['name' => 'EvaluaciÃ³n inicial', 'duration_minutes' => 60, 'price_cents' => 10000, 'color' => '#8b5cf6']);
+        $session = Service::create(['name' => 'Sesión de fisioterapia', 'duration_minutes' => 60, 'price_cents' => 8000, 'color' => '#0ea5e9']);
+        Service::create(['name' => 'Evaluación inicial', 'duration_minutes' => 60, 'price_cents' => 10000, 'color' => '#8b5cf6']);
         Service::create(['name' => 'Terapia manual', 'duration_minutes' => 45, 'price_cents' => 9000, 'color' => '#22c55e']);
         $plan10 = PackagePlan::create(['service_id' => $session->id, 'name' => 'Paquete 10 sesiones', 'sessions' => 10, 'price_cents' => 70000, 'validity_days' => 90]);
         PackagePlan::create(['service_id' => $session->id, 'name' => 'Paquete 5 sesiones', 'sessions' => 5, 'price_cents' => 37500, 'validity_days' => 45]);
@@ -136,10 +171,10 @@ class DemoSeeder extends Seeder
             }
         });
 
-        $this->command?->info('CatÃ¡logo y paquetes demo creados.');
+        $this->command?->info('Catálogo y paquetes demo creados.');
     }
 
-    /** MÃ³dulo 8: tres notas SOAP por episodio demo. */
+    /** Módulo 8: tres notas SOAP por episodio demo. */
     private function seedProgressNotes(): void
     {
         if (ProgressNote::withTrashed()->exists()) {
@@ -160,7 +195,7 @@ class DemoSeeder extends Seeder
         $this->command?->info('Notas SOAP demo creadas.');
     }
 
-    /** MÃ³dulo 3: antecedentes, episodios y evaluaciones para 15 pacientes con consentimiento. */
+    /** Módulo 3: antecedentes, episodios y evaluaciones para 15 pacientes con consentimiento. */
     private function seedClinicalHistories(): void
     {
         if (ClinicalRecord::withTrashed()->exists()) {
@@ -190,6 +225,6 @@ class DemoSeeder extends Seeder
                 ]);
             });
 
-        $this->command?->info('Historias clÃ­nicas demo creadas.');
+        $this->command?->info('Historias clínicas demo creadas.');
     }
 }

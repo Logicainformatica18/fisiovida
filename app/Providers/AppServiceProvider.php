@@ -18,6 +18,7 @@ use App\Models\PatientBackground;
 use App\Models\PatientConsent;
 use App\Models\PatientMedia;
 use App\Models\PatientPackage;
+use App\Models\Payment;
 use App\Models\ProgressNote;
 use App\Models\Service;
 use App\Models\User;
@@ -106,6 +107,7 @@ class AppServiceProvider extends ServiceProvider
             'package_usage' => PackageUsage::class,
             'discount' => Discount::class,
             'appointment' => Appointment::class,
+            'payment' => Payment::class,
             'discount_application' => DiscountApplication::class,
         ]);
     }

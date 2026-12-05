@@ -87,3 +87,23 @@ segura. Cada una indica el módulo.
    contiene información sensible.
 7. **Cuadrícula de 15 minutos** para elegir la hora; la duración por defecto es la
    del servicio o la configurada en la clínica.
+
+## Módulo 7 · Pagos
+
+1. **Sin saldo a favor:** todo pago se asigna completo a cargos concretos (citas
+   o paquetes). Si el paciente deja dinero adelantado, se asigna a una cita
+   futura o a un paquete.
+2. **Deuda** = saldo de citas atendidas + saldo de paquetes. Las citas futuras
+   se pueden pagar por adelantado pero no figuran como deuda.
+3. **Bloqueos para no dejar pagos huérfanos:** una cita con pagos vigentes no se
+   puede cancelar, marcar "no asistió" ni cambiar de servicio/paquete; un paquete
+   con pagos vigentes no se puede anular. Primero el admin anula el pago.
+4. **Numeración correlativa global** (`R-000001`), asignada dentro de la
+   transacción; un pago anulado conserva su número.
+5. **Caja:** todos los roles ven los pagos de un día (cierre de caja); solo el
+   admin consulta rangos de fechas, que equivalen a ingresos del periodo.
+6. **Descuento en citas:** se aplica desde la pestaña Pagos, solo mientras la
+   cita no tenga pagos y una sola vez.
+7. **Fecha del pago:** hoy o anterior (hasta un año atrás); no futura.
+8. **El comprobante es interno** e indica "No válido como comprobante de pago
+   SUNAT".

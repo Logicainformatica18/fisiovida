@@ -11,6 +11,7 @@ import { type Option } from '@/types';
 import { Link, router, useForm } from '@inertiajs/react';
 import { Ban, Check, CheckCheck, LoaderCircle, Pencil, UserX } from 'lucide-react';
 import { type FormEventHandler, type ReactNode, useState } from 'react';
+import { toast } from 'sonner';
 import { PatientCombobox } from './patient-combobox';
 import { type AppointmentItem, type PatientSearchResult, type ServiceOption, STATUS_TONE } from './types';
 
@@ -190,7 +191,14 @@ export function AppointmentDetailDialog({
         router.post(
             route('agenda.status', a.id),
             { status },
-            { preserveScroll: true, preserveState: true, onStart: () => setBusy(true), onFinish: () => setBusy(false), onSuccess: onClose },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onStart: () => setBusy(true),
+                onFinish: () => setBusy(false),
+                onSuccess: onClose,
+                onError: (errors) => toast.error(Object.values(errors)[0] ?? 'No se pudo cambiar el estado.'),
+            },
         );
 
     if (cancelling) {

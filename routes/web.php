@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\Settings\ConsentTemplateController;
 use App\Http\Controllers\Admin\Settings\ServerStatusController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\Billing\CashController;
+use App\Http\Controllers\Billing\PaymentController;
 use App\Http\Controllers\Clinical\AssessmentController;
 use App\Http\Controllers\Clinical\ClinicalHistoryController;
 use App\Http\Controllers\Clinical\ClinicalRecordController;
@@ -104,6 +106,15 @@ Route::middleware('auth')->group(function () {
     });
 
     // Fotos y videos (Módulo 9). Archivos privados: URL firmada + sesión + Policy.
+    Route::prefix('pacientes/{patient}/pagos')->name('patients.payments.')->scopeBindings()->group(function () {
+        Route::get('/', [PaymentController::class, 'index'])->name('index');
+        Route::post('/', [PaymentController::class, 'store'])->name('store');
+        Route::post('{payment}/anular', [PaymentController::class, 'void'])->name('void');
+        Route::get('{payment}/comprobante', [PaymentController::class, 'receipt'])->name('receipt');
+        Route::post('citas/{appointment}/descuento', [PaymentController::class, 'discount'])->name('discount');
+    });
+    Route::get('caja', [CashController::class, 'index'])->name('cash.index');
+
     Route::prefix('pacientes/{patient}/fotos-videos')->name('patients.media.')->scopeBindings()->group(function () {
         Route::get('/', [PatientMediaController::class, 'index'])->name('index');
         Route::post('/', [PatientMediaController::class, 'store'])->name('store');

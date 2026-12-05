@@ -6,6 +6,7 @@ use App\Casts\DateOnly;
 use App\Enums\PackageStatus;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAuditColumns;
+use App\Models\Concerns\HasPayments;
 use Carbon\CarbonImmutable;
 use Database\Factories\PatientPackageFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 class PatientPackage extends Model
 {
     /** @use HasFactory<PatientPackageFactory> */
-    use Auditable, HasAuditColumns, HasFactory;
+    use Auditable, HasAuditColumns, HasFactory, HasPayments;
 
     protected $fillable = ['package_plan_id', 'service_id', 'name', 'sessions_total', 'list_price_cents', 'discount_cents', 'total_cents', 'purchased_on', 'expires_on'];
 
@@ -103,6 +104,12 @@ class PatientPackage extends Model
             $this->expires_on !== null && $this->expires_on->lt(today()) => PackageStatus::Vencido,
             default => PackageStatus::Activo,
         };
+    }
+
+    /** Lo que se cobra: el total de la venta; un paquete anulado no se cobra. */
+    public function chargeCents(): int
+    {
+        return $this->cancelled_at === null ? $this->total_cents : 0;
     }
 
     public function isUsable(): bool
