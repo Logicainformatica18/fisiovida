@@ -21,3 +21,17 @@ segura. Cada una indica el módulo.
    no hay papelera ni restauración desde la interfaz (los datos se conservan).
 7. **Revisiones:** se guarda el valor anterior aunque estuviera vacío, para que
    quede constancia de cuándo se completó un campo.
+
+## Módulo 9 · Fotos y videos
+
+1. **Formatos admitidos:** JPG, PNG, WebP, MP4, MOV y WebM. HEIC no se admite
+   (los navegadores no lo muestran y GD no lo procesa): en iPhone usar "Más
+   compatible".
+2. **Auditoría de vistas:** se registra al abrir la galería, al abrir cada archivo
+   y al descargarlo. Las miniaturas no se auditan, y en videos solo se registra la
+   primera petición (no cada fragmento `Range`), para no llenar el registro.
+3. **Imágenes muy grandes** (más de 40 megapíxeles) no generan miniatura (se
+   muestra un ícono); el original se conserva y se puede ver.
+4. **Eliminar** es borrado lógico con motivo (solo admin); el archivo se conserva
+   en el disco.
+5. Hasta **10 archivos por subida**; todos comparten fecha, episodio y descripción.

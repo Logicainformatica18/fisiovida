@@ -36,6 +36,7 @@ class Audit
         'patient_background' => 'Antecedentes',
         'clinical_record' => 'Episodio clínico',
         'assessment' => 'Evaluación',
+        'patient_media' => 'Foto o video',
     ];
 
     /**

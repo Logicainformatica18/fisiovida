@@ -21,6 +21,14 @@ return [
         'max_video_mb' => (int) env('MEDIA_MAX_VIDEO_MB', 100),
         // Minutos de validez de las URLs firmadas de archivos privados.
         'url_ttl_minutes' => (int) env('MEDIA_URL_TTL_MINUTES', 30),
+        // Formatos admitidos (se valida el contenido real del archivo).
+        'image_mimes' => ['image/jpeg', 'image/png', 'image/webp'],
+        'video_mimes' => ['video/mp4', 'video/quicktime', 'video/webm'],
+        'extensions' => ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'mov', 'webm'],
+        'max_files_per_upload' => 10,
+        // Miniaturas WebP (GD): lado mayor en px y límite de megapíxeles a procesar.
+        'thumbnail_size' => 480,
+        'thumbnail_max_megapixels' => 40,
     ],
 
     // Documento firmado del consentimiento: PDF, JPG o PNG.

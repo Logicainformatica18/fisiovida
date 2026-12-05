@@ -32,7 +32,12 @@ export default function PatientLayout({
 
     const tabs: Tab[] = [
         { title: 'Datos', href: base, match: base },
-        ...(can.viewClinical ? [{ title: 'Historia clínica', href: `${base}/historia`, match: `${base}/historia` }] : []),
+        ...(can.viewClinical
+            ? [
+                  { title: 'Historia clínica', href: `${base}/historia`, match: `${base}/historia` },
+                  { title: 'Fotos y videos', href: `${base}/fotos-videos`, match: `${base}/fotos-videos` },
+              ]
+            : []),
         { title: 'Consentimiento', href: `${base}/consentimiento`, match: `${base}/consentimiento` },
     ];
     const path = url.split('?')[0];

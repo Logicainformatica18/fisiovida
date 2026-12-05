@@ -48,10 +48,14 @@ class PrivateFiles
      * Respuesta para ver el archivo en el navegador. BinaryFileResponse admite
      * peticiones parciales (Range), necesarias para adelantar videos.
      */
-    public static function response(string $path, string $downloadName, ?string $mime = null): BinaryFileResponse
+    public static function response(string $path, string $downloadName, ?string $mime = null, bool $attachment = false): BinaryFileResponse
     {
         $response = new BinaryFileResponse(Storage::disk(self::DISK)->path($path));
-        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $downloadName, Str::ascii($downloadName));
+        $response->setContentDisposition(
+            $attachment ? ResponseHeaderBag::DISPOSITION_ATTACHMENT : ResponseHeaderBag::DISPOSITION_INLINE,
+            $downloadName,
+            Str::ascii($downloadName),
+        );
         $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         if ($mime) {

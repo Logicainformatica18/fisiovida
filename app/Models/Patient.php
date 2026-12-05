@@ -104,6 +104,11 @@ class Patient extends Model
         return $this->hasMany(ClinicalRecord::class);
     }
 
+    public function media(): HasMany
+    {
+        return $this->hasMany(PatientMedia::class);
+    }
+
     public function consents(): HasMany
     {
         return $this->hasMany(PatientConsent::class)->latest('id');

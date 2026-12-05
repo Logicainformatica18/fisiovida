@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Clinical\AssessmentController;
 use App\Http\Controllers\Clinical\ClinicalHistoryController;
 use App\Http\Controllers\Clinical\ClinicalRecordController;
+use App\Http\Controllers\Clinical\PatientMediaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PatientConsentController;
 use App\Http\Controllers\PatientController;
@@ -67,6 +68,16 @@ Route::middleware('auth')->group(function () {
             Route::put('episodios/{clinicalRecord}/evaluaciones/{assessment}', [AssessmentController::class, 'update'])->name('assessments.update');
             Route::delete('episodios/{clinicalRecord}/evaluaciones/{assessment}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
         });
+    });
+
+    // Fotos y videos (Módulo 9). Archivos privados: URL firmada + sesión + Policy.
+    Route::prefix('pacientes/{patient}/fotos-videos')->name('patients.media.')->scopeBindings()->group(function () {
+        Route::get('/', [PatientMediaController::class, 'index'])->name('index');
+        Route::post('/', [PatientMediaController::class, 'store'])->name('store');
+        Route::put('{medium}', [PatientMediaController::class, 'update'])->name('update');
+        Route::delete('{medium}', [PatientMediaController::class, 'destroy'])->name('destroy');
+        Route::get('{medium}/archivo', [PatientMediaController::class, 'file'])->middleware('signed')->name('file');
+        Route::get('{medium}/miniatura', [PatientMediaController::class, 'thumbnail'])->middleware('signed')->name('thumbnail');
     });
 
     // Administración (la autorización está en Policies/Gates de cada controlador).
