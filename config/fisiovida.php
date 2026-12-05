@@ -12,4 +12,50 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    /*
+    | Límites de subida de fotos y videos (en MB). La pantalla
+    | Administración > Configuración > Servidor avisa si PHP no los permite.
+    */
+    'media' => [
+        'max_image_mb' => (int) env('MEDIA_MAX_IMAGE_MB', 10),
+        'max_video_mb' => (int) env('MEDIA_MAX_VIDEO_MB', 100),
+    ],
+
+    /*
+    | Valores iniciales de Administración > Configuración > Datos de la clínica.
+    | Lo que se guarde desde la web (tabla clinic_settings) tiene prioridad.
+    */
+    'clinic_defaults' => [
+        'clinic_name' => 'FisioVida Terapia',
+        'ruc' => null,
+        'address' => null,
+        'phone' => null,
+        'email' => null,
+        'receipt_footer' => null,
+        'default_appointment_minutes' => 60,
+        'active_patient_days' => 60,
+    ],
+
+    /*
+    | Feriados nacionales de fecha fija del Perú (mes-día). Jueves y Viernes
+    | Santo se calculan cada año a partir de la Pascua. La lista es un punto de
+    | partida: los feriados cargados se pueden editar o borrar desde la web.
+    */
+    'national_holidays' => [
+        '01-01' => 'Año Nuevo',
+        '05-01' => 'Día del Trabajo',
+        '06-07' => 'Batalla de Arica y Día de la Bandera',
+        '06-29' => 'San Pedro y San Pablo',
+        '07-23' => 'Día de la Fuerza Aérea del Perú',
+        '07-28' => 'Fiestas Patrias',
+        '07-29' => 'Fiestas Patrias',
+        '08-06' => 'Batalla de Junín',
+        '08-30' => 'Santa Rosa de Lima',
+        '10-08' => 'Combate de Angamos',
+        '11-01' => 'Día de Todos los Santos',
+        '12-08' => 'Inmaculada Concepción',
+        '12-09' => 'Batalla de Ayacucho',
+        '12-25' => 'Navidad',
+    ],
+
 ];
