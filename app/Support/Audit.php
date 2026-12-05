@@ -18,6 +18,7 @@ class Audit
         'restored' => 'Restauró',
         'viewed' => 'Consultó',
         'downloaded' => 'Descargó',
+        'printed' => 'Imprimió',
         'login' => 'Inició sesión',
         'logout' => 'Cerró sesión',
         'login_failed' => 'Intento de acceso fallido',
@@ -32,6 +33,9 @@ class Audit
         'patient' => 'Paciente',
         'patient_consent' => 'Consentimiento',
         'consent_template' => 'Plantilla de consentimiento',
+        'patient_background' => 'Antecedentes',
+        'clinical_record' => 'Episodio clínico',
+        'assessment' => 'Evaluación',
     ];
 
     /**

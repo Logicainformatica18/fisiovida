@@ -3,7 +3,10 @@
 namespace Database\Seeders;
 
 use App\Enums\Role;
+use App\Models\Assessment;
+use App\Models\ClinicalRecord;
 use App\Models\Patient;
+use App\Models\PatientBackground;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -46,5 +49,40 @@ class DemoSeeder extends Seeder
 
             $this->command?->info('30 pacientes demo creados.');
         }
+
+        $this->seedClinicalHistories();
+    }
+
+    /** Módulo 3: antecedentes, episodios y evaluaciones para 15 pacientes con consentimiento. */
+    private function seedClinicalHistories(): void
+    {
+        if (ClinicalRecord::withTrashed()->exists()) {
+            return;
+        }
+
+        $physios = User::where('email', 'like', 'fisio%@fisiovida.test')->get();
+        if ($physios->isEmpty()) {
+            return;
+        }
+
+        Patient::query()->withActiveConsent()->orderBy('id')->limit(15)->get()
+            ->each(function (Patient $patient, int $i) use ($physios) {
+                PatientBackground::factory()->create(['patient_id' => $patient->id]);
+
+                $physio = $physios[$i % $physios->count()];
+                $factory = ClinicalRecord::factory()->state(['patient_id' => $patient->id, 'physiotherapist_id' => $physio->id]);
+                $record = ($i % 5 === 4 ? $factory->discharged() : $factory)->create();
+
+                $start = $record->opened_on;
+                Assessment::factory()->withMeasurements(flexion: 90, grade: 3)->create([
+                    'clinical_record_id' => $record->id, 'assessed_by' => $physio->id, 'assessed_on' => $start->toDateString(), 'pain_score' => 8,
+                ]);
+                Assessment::factory()->reassessment()->withMeasurements(flexion: 120, grade: 4)->create([
+                    'clinical_record_id' => $record->id, 'assessed_by' => $physio->id,
+                    'assessed_on' => min($start->addDays(14), today())->toDateString(), 'pain_score' => 4,
+                ]);
+            });
+
+        $this->command?->info('Historias clínicas demo creadas.');
     }
 }

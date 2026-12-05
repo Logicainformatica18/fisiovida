@@ -1,0 +1,1 @@
+function t(e){return e==="abierta"?"info":e==="alta"?"success":"neutral"}function r(e){return e<=3?"bg-emerald-500 text-white":e<=6?"bg-amber-500 text-white":"bg-red-600 text-white"}export{r as p,t as r};

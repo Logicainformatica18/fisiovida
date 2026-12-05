@@ -55,3 +55,9 @@ export function formatWeekday(value: string | Date): string {
     const p = parts(value, { weekday: 'long' });
     return p.weekday.charAt(0).toUpperCase() + p.weekday.slice(1);
 }
+
+/** Fecha de hoy en Lima como "YYYY-MM-DD" (para inputs type=date). */
+export function todayIso(): string {
+    const p = parts(new Date(), { year: 'numeric', month: '2-digit', day: '2-digit' });
+    return `${p.year}-${p.month}-${p.day}`;
+}

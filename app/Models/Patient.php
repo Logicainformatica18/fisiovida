@@ -93,6 +93,17 @@ class Patient extends Model
         return filled($this->guardian_name);
     }
 
+    public function background(): HasOne
+    {
+        return $this->hasOne(PatientBackground::class);
+    }
+
+    /** Episodios clínicos (historia clínica), del más reciente al más antiguo. */
+    public function clinicalRecords(): HasMany
+    {
+        return $this->hasMany(ClinicalRecord::class);
+    }
+
     public function consents(): HasMany
     {
         return $this->hasMany(PatientConsent::class)->latest('id');

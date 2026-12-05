@@ -7,6 +7,9 @@ use App\Http\Controllers\Admin\Settings\ClinicSettingsController;
 use App\Http\Controllers\Admin\Settings\ConsentTemplateController;
 use App\Http\Controllers\Admin\Settings\ServerStatusController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Clinical\AssessmentController;
+use App\Http\Controllers\Clinical\ClinicalHistoryController;
+use App\Http\Controllers\Clinical\ClinicalRecordController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PatientConsentController;
 use App\Http\Controllers\PatientController;
@@ -35,6 +38,35 @@ Route::middleware('auth')->group(function () {
         Route::get('{consent}/documento', [PatientConsentController::class, 'document'])
             ->middleware('signed')
             ->name('document');
+    });
+
+    // Historia clínica (Módulo 3). Recepción: 403 en todas (Policies).
+    Route::prefix('pacientes/{patient}/historia')->name('patients.history.')->group(function () {
+        Route::get('/', [ClinicalHistoryController::class, 'index'])->name('index');
+        Route::get('imprimir', [ClinicalHistoryController::class, 'print'])->name('print');
+        Route::put('antecedentes', [ClinicalHistoryController::class, 'updateBackground'])->name('background.update');
+        Route::get('revisiones/{type}/{id}', [ClinicalHistoryController::class, 'revisions'])
+            ->whereIn('type', ['antecedentes', 'episodio', 'evaluacion'])
+            ->whereNumber('id')
+            ->name('revisions');
+
+        Route::scopeBindings()->group(function () {
+            Route::get('episodios/crear', [ClinicalRecordController::class, 'create'])->name('records.create');
+            Route::post('episodios', [ClinicalRecordController::class, 'store'])->name('records.store');
+            Route::get('episodios/{clinicalRecord}', [ClinicalRecordController::class, 'show'])->name('records.show');
+            Route::get('episodios/{clinicalRecord}/editar', [ClinicalRecordController::class, 'edit'])->name('records.edit');
+            Route::put('episodios/{clinicalRecord}', [ClinicalRecordController::class, 'update'])->name('records.update');
+            Route::post('episodios/{clinicalRecord}/cerrar', [ClinicalRecordController::class, 'close'])->name('records.close');
+            Route::post('episodios/{clinicalRecord}/reabrir', [ClinicalRecordController::class, 'reopen'])->name('records.reopen');
+            Route::delete('episodios/{clinicalRecord}', [ClinicalRecordController::class, 'destroy'])->name('records.destroy');
+
+            Route::get('episodios/{clinicalRecord}/evaluaciones/crear', [AssessmentController::class, 'create'])->name('assessments.create');
+            Route::post('episodios/{clinicalRecord}/evaluaciones', [AssessmentController::class, 'store'])->name('assessments.store');
+            Route::get('episodios/{clinicalRecord}/evaluaciones/{assessment}', [AssessmentController::class, 'show'])->name('assessments.show');
+            Route::get('episodios/{clinicalRecord}/evaluaciones/{assessment}/editar', [AssessmentController::class, 'edit'])->name('assessments.edit');
+            Route::put('episodios/{clinicalRecord}/evaluaciones/{assessment}', [AssessmentController::class, 'update'])->name('assessments.update');
+            Route::delete('episodios/{clinicalRecord}/evaluaciones/{assessment}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
+        });
     });
 
     // Administración (la autorización está en Policies/Gates de cada controlador).

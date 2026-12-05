@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\Assessment;
 use App\Models\BusinessHour;
+use App\Models\ClinicalRecord;
+use App\Models\ClinicalRevision;
 use App\Models\ClinicClosure;
 use App\Models\ConsentTemplate;
 use App\Models\Patient;
+use App\Models\PatientBackground;
 use App\Models\PatientConsent;
 use App\Models\User;
 use App\Support\Audit;
@@ -81,6 +85,10 @@ class AppServiceProvider extends ServiceProvider
             'patient' => Patient::class,
             'patient_consent' => PatientConsent::class,
             'consent_template' => ConsentTemplate::class,
+            'patient_background' => PatientBackground::class,
+            'clinical_record' => ClinicalRecord::class,
+            'assessment' => Assessment::class,
+            'clinical_revision' => ClinicalRevision::class,
         ]);
     }
 

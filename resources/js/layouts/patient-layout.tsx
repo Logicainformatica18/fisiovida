@@ -4,7 +4,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AlertTriangle } from 'lucide-react';
 import { type PropsWithChildren, type ReactNode } from 'react';
@@ -26,11 +26,13 @@ export default function PatientLayout({
     actions,
     children,
 }: PropsWithChildren<{ patient: PatientHeader; title: string; actions?: ReactNode }>) {
-    const { url } = usePage();
+    const { url, props } = usePage<SharedData>();
+    const can = props.auth.can;
     const base = `/pacientes/${patient.id}`;
 
     const tabs: Tab[] = [
         { title: 'Datos', href: base, match: base },
+        ...(can.viewClinical ? [{ title: 'Historia clínica', href: `${base}/historia`, match: `${base}/historia` }] : []),
         { title: 'Consentimiento', href: `${base}/consentimiento`, match: `${base}/consentimiento` },
     ];
     const path = url.split('?')[0];
